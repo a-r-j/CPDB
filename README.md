@@ -22,10 +22,11 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/benchmark-dark.svg">
-  <img alt="Bar chart of time to parse 15 PDB files (4.9M atoms): CPDB 1.04 s (0.74 s returning a dict), ProDy 3.44 s, RDKit 4.51 s, Biotite 6.15 s, BioPandas 25.3 s, Biopython 26.2 s." src="docs/benchmark-light.svg">
+  <img alt="Time to parse 15 PDB files (4.9M atoms) in seconds — CPDB 0.42 (0.45 returning a dict), ProDy 3.26, RDKit 4.76, Biotite 5.99, BioPandas 25.6, Biopython 27.6." src="docs/benchmark-light.svg">
 </picture>
 
-Reproduce with [`benchmark.ipynb`](benchmark.ipynb), which also regenerates these charts.
+The benchmark parses three files five times each. The largest, `1htq.pdb`, accounts for over 99% of the atoms.
+Run [`benchmark.ipynb`](benchmark.ipynb) to reproduce the benchmark and regenerate the charts.
 
 ## Installation
 
@@ -87,6 +88,8 @@ parse(
 | `af2_version` | `int` | `6` | AlphaFold DB model version used when `uniprot_id` is set (e.g. `6` for `...-model_v6.pdb`). Ignored for other input modes. |
 
 **Returns:** `pandas.DataFrame` when `df=True`, otherwise `dict[str, numpy.ndarray]` with keys such as `record_name`, `atom_number`, `atom_name`, `residue_name`, `chain_id`, `x_coord`, `y_coord`, `z_coord`, `occupancy`, `b_factor`, `element_symbol`, and `model_idx`.
+
+The lower-level functions `parse_pdb_file()`, `parse_pdb_string()` and `parse_pdb_bytes()` return a dictionary by default. As of 0.5.0, they also accept `df=True` to return a DataFrame.
 
 Network fetches (`pdb_code`, `uniprot_id`) print an error message and may return empty results if the download fails.
 
