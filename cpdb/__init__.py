@@ -27,24 +27,24 @@ def parse(
             fname = str(fname)
         if fname.endswith(("pdb.gz", ".ent.gz")):
             with gzip.open(fname, "rb") as f:
-                d = parse_pdb_bytes(f.read())
+                d = parse_pdb_bytes(f.read(), df=df)
         else:
-            d = parse_pdb_file(fname)
+            d = parse_pdb_file(fname, df=df)
 
     if pdb_str is not None:
         if isinstance(pdb_str, list):
             pdb_str = "".join(pdb_str)
-        d = parse_pdb_string(pdb_str)
+        d = parse_pdb_string(pdb_str, df=df)
 
     if pdb_code is not None:
         pdb_str = _fetch_pdb(pdb_code)
-        d = parse_pdb_string(pdb_str)
+        d = parse_pdb_string(pdb_str, df=df)
 
     if uniprot_id is not None:
         pdb_str = _fetch_af2(uniprot_id, af2_version)
-        d = parse_pdb_string(pdb_str)
+        d = parse_pdb_string(pdb_str, df=df)
 
-    return pd.DataFrame(d) if df else d
+    return d
 
 
 def _fetch_pdb(pdb_code: str) -> str:

@@ -50,7 +50,7 @@ def test_parse_uses_pdb_code_source(monkeypatch):
         return "fake pdb contents"
 
     monkeypatch.setattr(cpdb, "_fetch_pdb", fake_fetch)
-    monkeypatch.setattr(cpdb, "parse_pdb_string", lambda _: fake_dict)
+    monkeypatch.setattr(cpdb, "parse_pdb_string", lambda _, df: fake_dict)
 
     assert parse(pdb_code="1ABC", df=False) == fake_dict
 
@@ -64,7 +64,7 @@ def test_parse_uses_uniprot_source(monkeypatch):
         return "fake af2 contents"
 
     monkeypatch.setattr(cpdb, "_fetch_af2", fake_fetch)
-    monkeypatch.setattr(cpdb, "parse_pdb_string", lambda _: fake_dict)
+    monkeypatch.setattr(cpdb, "parse_pdb_string", lambda _, df: fake_dict)
 
     assert parse(uniprot_id="Q8W3K0", af2_version=4, df=False) == fake_dict
 

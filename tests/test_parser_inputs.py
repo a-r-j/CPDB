@@ -2,6 +2,7 @@ import gzip
 import pathlib
 
 import numpy as np
+import pandas as pd
 
 from cpdb import parse
 from cpdb.parser import parse_pdb_bytes, parse_pdb_file, parse_pdb_string
@@ -54,3 +55,44 @@ def test_many_distinct_text_values():
     d = parse_pdb_string(pdb * 2)
     assert d["atom_name"].tolist() == names * 2
     assert set(d["residue_name"]) == {"ALA"}
+
+
+def test_dataframe_matches_dict_including_dtypes():
+    for text in ("", "ATOM", (DATA_DIR / "2c2f.pdb").read_text()):
+        expected = pd.DataFrame(parse(pdb_str=text, df=False))
+        pd.testing.assert_frame_equal(parse(pdb_str=text), expected, check_exact=True)
+
+
+def test_dataframe_atom_limit_across_models(tmp_path):
+    path = tmp_path / "models.pdb"
+    text = "HEADER\nATOM\nENDMDL\nHETATM\nATOM"
+    path.write_bytes(text.encode())
+    for limit, prefix in ((0, ""), (2, "ATOM\nENDMDL\nHETATM")):
+        reference = pd.DataFrame(parse_pdb_string(prefix))
+        for fn, data in (
+            (parse_pdb_file, path),
+            (parse_pdb_string, text),
+            (parse_pdb_bytes, text.encode()),
+        ):
+            result = fn(data, max_atoms=limit, df=True)
+            pd.testing.assert_frame_equal(result, reference, check_exact=True)
+
+
+def test_numeric_fast_paths_and_fallbacks():
+    rows = [
+        ("00023", "  -1", "-999.999"),
+        ("  +11", "0023", "   1.5e2"),
+        (" 12 3", "  42", "  -0.000"),
+        ("     ", "    ", "1234.567"),
+    ]
+    pdb = "".join(
+        f"ATOM  {serial}  CA  ALA A{res}    {x}  -1.000   0.000  0.50 -0.00\n"
+        for serial, res, x in rows
+    )
+    d = parse_pdb_string(pdb)
+    assert d["atom_number"].tolist() == [23, 11, 12, 0]
+    assert d["residue_number"].tolist() == [-1, 23, 42, 0]
+    expected = np.array([-999.999, 150, -0.0, 1234.567], dtype=np.float32)
+    assert d["x_coord"].tobytes() == expected.tobytes()
+    assert (d["occupancy"] == 0.5).all()
+    assert np.signbit(d["b_factor"]).all()
