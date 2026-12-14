@@ -76,7 +76,9 @@ docs/_build/
 target/
 
 # Jupyter Notebook
-.ipynb_checkpoints
+.ipynb_checkpoints/
+/dev.ipynb
+/docs/benchmark-comparison-*.svg
 
 # IPython
 profile_default/
