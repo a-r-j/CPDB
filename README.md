@@ -26,7 +26,7 @@ See [CHANGELOG.md](CHANGELOG.md) for release history.
 </picture>
 
 The benchmark parses three files five times each. The largest, `1htq.pdb`, accounts for over 99% of the atoms.
-Run [`benchmark.ipynb`](benchmark.ipynb) to reproduce the benchmark and regenerate the charts.
+Run [`benchmark.ipynb`](docs/benchmark.ipynb) to reproduce the benchmark and regenerate the charts.
 
 ## Installation
 
